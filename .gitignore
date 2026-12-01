@@ -1,0 +1,9 @@
+build/
+gen/
+*.apk
+*.ap_
+*.dex
+*.class
+*.log
+.DS_Store
+tv_screenshot*.png

@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Opus Elite IPTV</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="hls.min.js"></script>
+  <script src="mpegts.min.js"></script>
+</head>
+<body>
+  <div id="app" class="app-shell">
+
+    <!-- ÜST BAR (HEADER) -->
+    <header class="topbar" id="topbar">
+      <div class="topbar-row">
+        <div class="topbar-left">
+          <div class="brand-mark">
+            <span class="brand-icon">▶</span>
+            <span class="brand-text">OPUS<small>ELITE</small></span>
+          </div>
+          <button id="btnActivePlaylist" class="playlist-pill" title="Oynatma Listeleri">
+            <span class="status-dot"></span>
+            <span id="activePlaylistLabel" class="playlist-label">Yükleniyor...</span>
+            <span class="chevron">▾</span>
+          </button>
+        </div>
+
+        <div class="topbar-right">
+          <button id="btnToggleSearch" class="icon-circle" title="Ara">
+            <svg viewBox="0 0 24 24"><path fill="currentColor" d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+          </button>
+          <button id="btnOpenRecordings" class="icon-circle" title="Kayıtlarım">
+            <span id="recHeaderDot" class="rec-mini-dot" style="display:none;"></span>
+            <svg viewBox="0 0 24 24"><path fill="currentColor" d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>
+          </button>
+          <button id="btnOpenSettings" class="icon-circle" title="Ayarlar">
+            <svg viewBox="0 0 24 24"><path fill="currentColor" d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7.04 7.04 0 0 0-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Genişleyen Arama Çubuğu -->
+      <div id="searchBarRow" class="search-bar-row" style="display:none;">
+        <div class="search-input-wrap">
+          <svg viewBox="0 0 24 24"><path fill="currentColor" d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+          <input type="text" id="searchInput" placeholder="Kanal, film, dizi veya kategori ara..." autocomplete="off">
+          <button id="btnClearSearch" class="text-clear-btn" style="display:none;">&times;</button>
+        </div>
+        <button id="btnCloseSearch" class="btn-cancel-search">Vazgeç</button>
+      </div>
+    </header>
+
+    <!-- PANO OTOMATİK IPTV LİNK ALGILAMA BANNERI -->
+    <div id="clipboardBanner" class="clipboard-toast" style="display:none;">
+      <div class="clip-info">
+        <span class="clip-badge">PANO LİNKİ</span>
+        <span id="clipboardPreview" class="clip-url">http://...</span>
+      </div>
+      <div class="clip-actions">
+        <button id="btnAcceptClipboard" class="btn-clip-add">Ekle</button>
+        <button id="btnDismissClipboard" class="btn-clip-close">&times;</button>
+      </div>
+    </div>
+
+    <!-- KATEGORİ / GRUP ŞERİDİ -->
+    <section class="group-bar">
+      <div id="categoryChips" class="category-chips">
+        <!-- JS ile doldurulacak -->
+      </div>
+    </section>
+
+    <!-- BİLGİ, SIRALAMA, FİLTRE VE GÖRÜNÜM ŞERİDİ -->
+    <div class="meta-strip">
+      <span id="metaCountText" class="meta-count">0 içerik</span>
+      <div class="meta-right">
+        <button id="btnGroupManager" class="tool-chip" title="Kanal Gruplarını Sırala & Gizle">
+          <svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 18h6v-2H3v2zM3 6v2h18V6H3zm0 7h12v-2H3v2z"/></svg>
+          <span>Gruplar</span>
+        </button>
+        <button id="btnSortFilter" class="tool-chip" title="Sırala ve Filtrele">
+          <svg viewBox="0 0 24 24"><path fill="currentColor" d="M10 18h4v-2h-4v2zM3 6v2h18V6H3zm3 7h12v-2H6v2z"/></svg>
+          <span>Sırala / Filtre</span>
+        </button>
+        <button id="btnRefreshFeed" class="mini-icon-btn" title="Yenile">↻</button>
+        <button id="btnToggleView" class="mini-icon-btn" title="Görünüm Modu (Liste / Kart)">⊞</button>
+      </div>
+    </div>
+
+    <!-- ANA MEDYA LİSTESİ (GRID / LIST) -->
+    <main id="mainViewport" class="main-viewport">
+      <div id="mediaGrid" class="media-grid">
+        <!-- Dinamik Kartlar -->
+      </div>
+
+      <!-- Yükleniyor İskeleti / Durum -->
+      <div id="loadingBox" class="loading-box" style="display:none;">
+        <div class="ring-spinner"></div>
+        <p id="loadingText">IPTV listesi yükleniyor...</p>
+      </div>
+
+      <!-- Boş Durum -->
+      <div id="emptyState" class="empty-state" style="display:none;">
+        <div class="empty-emoji">📡</div>
+        <h3>İçerik Bulunamadı</h3>
+        <p>Filtreleri temizleyin veya yeni bir Xtream / M3U oynatma listesi ekleyin.</p>
+        <div class="empty-btns">
+          <button id="btnEmptyAddPlaylist" class="btn-primary">➕ Liste Ekle</button>
+          <button id="btnEmptyLoadDemo" class="btn-ghost">⚡ Test Kanalları</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- ALT GEZİNTİ ÇUBUĞU (OPUS / NETFLIX STYLE BOTTOM NAV) -->
+    <nav class="bottom-nav" id="bottomNav">
+      <button class="bnav-item active" data-tab="live">
+        <svg viewBox="0 0 24 24"><path fill="currentColor" d="M21 6h-7.59l3.29-3.29L16 2l-4 4-4-4-.71.71L10.59 6H3c-1.1 0-2 .89-2 2v12c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.11-.89-2-2-2zm0 14H3V8h18v12zM9 10v8l7-4z"/></svg>
+        <span>Canlı TV</span>
+        <em id="navLiveCount" class="bnav-badge">0</em>
+      </button>
+      <button class="bnav-item" data-tab="movies">
+        <svg viewBox="0 0 24 24"><path fill="currentColor" d="M18 4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4h-4z"/></svg>
+        <span>Filmler</span>
+        <em id="navMoviesCount" class="bnav-badge">0</em>
+      </button>
+      <button class="bnav-item" data-tab="series">
+        <svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-8 12.5v-9l6 4.5-6 4.5z"/></svg>
+        <span>Diziler</span>
+        <em id="navSeriesCount" class="bnav-badge">0</em>
+      </button>
+      <button class="bnav-item" data-tab="favorites">
+        <svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        <span>Favoriler</span>
+        <em id="navFavCount" class="bnav-badge">0</em>
+      </button>
+    </nav>
+
+    <!-- =================================================================== -->
+    <!-- YOUTUBE / NETFLIX / OPUS TARZI VİDEO OYNATICI EKRANI              -->
+    <!-- =================================================================== -->
+    <div id="playerScreen" class="player-screen" style="display:none;">
+      <!-- Video Sahnesi (Dikeyde üst 16:9, Yatayda Tam Ekran) -->
+      <div id="videoStage" class="video-stage">
+        <video id="videoEl" poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" playsinline></video>
+
+        <!-- Yükleniyor Göstergesi -->
+        <div id="playerSpinner" class="p-spinner-wrap" style="display:none;">
+          <div class="ring-spinner"></div>
+          <span id="playerStatusText">Bağlanıyor...</span>
+        </div>
+
+        <!-- Kayıt Göstergesi (Kontroller gizliyken de üstte görünür) -->
+        <div id="playerRecPill" class="p-rec-pill" style="display:none;">
+          <span class="rec-dot"></span>
+          <span id="playerRecTimer">00:00</span>
+        </div>
+
+        <!-- İstatistik HUD -->
+        <div id="playerStatsHud" class="p-stats-hud" style="display:none;">
+          <div id="statRes">1920x1080</div>
+          <div id="statFps">50 fps</div>
+          <div id="statBitrate">0 Mbps</div>
+          <div id="statBuf">Buffer: 0s</div>
+        </div>
+
+        <!-- YouTube Çift Dokunma Ripple Göstergeleri -->
+        <div id="rippleLeft" class="dt-ripple left">
+          <span class="dt-icon">↺</span>
+          <span class="dt-label">10 sn</span>
+        </div>
+        <div id="rippleRight" class="dt-ripple right">
+          <span class="dt-icon">↻</span>
+          <span class="dt-label">10 sn</span>
+        </div>
+
+        <!-- Netflix / YouTube Kaydırma Göstergesi (Ses / Parlaklık / Zaman) -->
+        <div id="gestureHud" class="gesture-hud" style="display:none;">
+          <span id="gestureIcon" class="g-icon">🔊</span>
+          <div class="g-bar-track"><div id="gestureFill" class="g-bar-fill"></div></div>
+          <span id="gestureText" class="g-text">80%</span>
+        </div>
+
+        <!-- Ekran Kilidi Aç Butonu -->
+        <button id="btnUnlockControls" class="p-unlock-pill" style="display:none;">
+          🔒 Kilidi Aç
+        </button>
+
+        <!-- DOKUNMATİK KONTROL KATMANI (YOUTUBE / NETFLIX LAYOUT) -->
+        <div id="playerOverlay" class="p-overlay">
+          <!-- Üst Kontrol Şeridi -->
+          <div class="p-top">
+            <div class="p-top-left">
+              <button id="btnPlayerBack" class="p-icon-btn" title="Kapat / Küçült">
+                <svg viewBox="0 0 24 24"><path fill="currentColor" d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+              </button>
+              <div class="p-title-wrap">
+                <div id="pTitle" class="p-title">Kanal Adı</div>
+                <div id="pSubtitle" class="p-subtitle">Kategori • 4K UHD</div>
+              </div>
+            </div>
+
+            <div class="p-top-right">
+              <button id="btnPlayerQuality" class="p-pill-btn" title="Kalite / Yedek Kaynaklar">
+                <span id="pQualityLabel">OTO</span> ▾
+              </button>
+              <button id="btnPlayerRecord" class="p-pill-btn p-rec-btn" title="Yayını Kaydet">
+                <span class="rec-dot"></span>
+                <span id="pRecordText">REC</span>
+              </button>
+              <button id="btnPlayerPip" class="p-icon-btn" title="Picture-in-Picture">
+                <svg viewBox="0 0 24 24"><path fill="currentColor" d="M19 7h-8v6h8V7zm2-4H3c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H3V5h18v14z"/></svg>
+              </button>
+              <button id="btnPlayerLock" class="p-icon-btn" title="Dokunmayı Kilitle">
+                <svg viewBox="0 0 24 24"><path fill="currentColor" d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Orta Oynatma Kontrolleri (Tam YouTube / Netflix düzeni) -->
+          <div class="p-center">
+            <button id="btnPrevItem" class="p-trans-btn" title="Önceki Kanal / Bölüm">
+              <svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+            </button>
+            <button id="btnSeekBack" class="p-trans-btn" title="10sn Geri">
+              <svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/><text x="9" y="15.5" font-size="7" font-weight="bold" fill="currentColor">10</text></svg>
+            </button>
+            <button id="btnPlayPause" class="p-play-btn" title="Oynat / Durdur">
+              <svg id="iconPlay" viewBox="0 0 24 24" style="display:none;"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>
+              <svg id="iconPause" viewBox="0 0 24 24"><path fill="currentColor" d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+            </button>
+            <button id="btnSeekForward" class="p-trans-btn" title="10sn İleri">
+              <svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 5V1l5 5-5 5V7c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6h2c0 4.42-3.58 8-8 8s-8-3.58-8-8 3.58-8 8-8z"/><text x="9" y="15.5" font-size="7" font-weight="bold" fill="currentColor">10</text></svg>
+            </button>
+            <button id="btnNextItem" class="p-trans-btn" title="Sonraki Kanal / Bölüm">
+              <svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+            </button>
+          </div>
+
+          <!-- Alt Kontrol Şeridi -->
+          <div class="p-bottom">
+            <div class="p-seek-row">
+              <span id="pTimeLeft" class="p-time">CANLI</span>
+              <input type="range" id="pSeekBar" class="p-seek-slider" min="0" max="100" value="100" step="0.1">
+              <span id="pTimeRight" class="p-time">CANLI</span>
+            </div>
+
+            <div class="p-actions-row">
+              <div class="p-actions-left">
+                <button id="btnLiveResync" class="p-live-chip is-live">● CANLI</button>
+                <button id="btnMuteToggle" class="p-icon-btn sm" title="Ses">
+                  <svg id="iconSoundOn" viewBox="0 0 24 24"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+                  <svg id="iconSoundOff" viewBox="0 0 24 24" style="display:none;"><path fill="currentColor" d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>
+                </button>
+                <button id="btnToggleStats" class="p-pill-btn sm">İstatistik</button>
+              </div>
+
+              <div class="p-actions-right">
+                <button id="btnAspectRatio" class="p-pill-btn sm">Sığdır</button>
+                <button id="btnLandscapeDrawer" class="p-pill-btn sm" style="display:none;">☰ Kanallar</button>
+                <button id="btnFullscreenToggle" class="p-icon-btn sm" title="Tam Ekran">
+                  <svg viewBox="0 0 24 24"><path fill="currentColor" d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kalite & Yedek Kaynak Popup'ı -->
+        <div id="qualityPopup" class="quality-popup" style="display:none;">
+          <div class="qp-header">
+            <span>Yayın Kaynakları & Kalite</span>
+            <button id="btnProbeSources" class="qp-probe-btn">⚡ Sağlamlık Testi</button>
+          </div>
+          <div id="qualityOptionsList" class="qp-list"></div>
+        </div>
+
+        <!-- Yatay Tam Ekran Kanal Çekmecesi -->
+        <div id="landscapeDrawer" class="landscape-drawer" style="display:none;">
+          <div class="ld-header">
+            <input type="text" id="ldSearchInput" placeholder="Kanal ara...">
+            <button id="btnCloseLandscapeDrawer">&times;</button>
+          </div>
+          <div id="ldList" class="ld-list"></div>
+        </div>
+      </div>
+
+      <!-- DİKEY MOD ALT BÖLÜM (YOUTUBE PORTRAIT DETAILS & UP NEXT) -->
+      <div id="portraitDetails" class="portrait-details">
+        <div class="pd-channel-header">
+          <div class="pd-logo-box">
+            <img id="pdLogo" src="" alt="" onerror="this.style.display='none'">
+          </div>
+          <div class="pd-meta">
+            <h2 id="pdTitle">Kanal Adı</h2>
+            <p id="pdSub">Kategori • Çözünürlük</p>
+          </div>
+          <button id="btnPortraitFav" class="pd-fav-btn">♡</button>
+        </div>
+
+        <!-- Hızlı Aksiyon Şeridi -->
+        <div class="pd-actions-scroll">
+          <button id="btnPortraitRecord" class="pd-action-pill">🔴 Yayını Kaydet</button>
+          <button id="btnPortraitPip" class="pd-action-pill">⧉ Yüzen Pencere (PiP)</button>
+          <button id="btnPortraitFullscreen" class="pd-action-pill">⛶ Tam Ekran İzle</button>
+        </div>
+
+        <!-- Hızlı Kalite / Yedek Kaynak Seçimi -->
+        <div id="pdSourcesWrap" class="pd-sources-wrap">
+          <div class="pd-sec-title">Kaynaklar / Kalite Seçimi</div>
+          <div id="pdSourcesRow" class="pd-sources-row"></div>
+        </div>
+
+        <!-- Sıradaki Kanallar / Bölümler -->
+        <div class="pd-upnext-header">
+          <span class="pd-sec-title" id="pdUpNextTitle">Sıradaki Kanallar</span>
+          <input type="text" id="pdListSearch" class="pd-search" placeholder="Listede ara...">
+        </div>
+        <div id="pdChannelList" class="pd-channel-list"></div>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- MODALLAR (PLAYLİST, SIRALA/FİLTRE, GRUP YÖNETİMİ, DİZİ, KAYIT, AYAR) -->
+    <!-- =================================================================== -->
+
+    <!-- 1. Çoklu Oynatma Listesi Yönetimi & Sıralama Modalı -->
+    <div id="modalPlaylists" class="sheet-overlay" style="display:none;">
+      <div class="sheet-card">
+        <div class="sheet-header">
+          <h3>Oynatma Listeleri & Kaynaklar</h3>
+          <button class="sheet-close" data-close="modalPlaylists">&times;</button>
+        </div>
+        <div class="sheet-tabs">
+          <button class="s-tab active" data-ptab="ptabSaved">Kayıtlı Listeler</button>
+          <button class="s-tab" data-ptab="ptabXtream">Xtream Ekle</button>
+          <button class="s-tab" data-ptab="ptabM3u">M3U Link Ekle</button>
+        </div>
+        <div class="sheet-body">
+          <!-- Kayıtlı Listeler & Sıralama -->
+          <div id="ptabSaved" class="p-tab-pane active">
+            <p class="sheet-hint">Listeleri sıralayın, öncelik verin veya birden fazla listeyi tek havuzda birleştirin.</p>
+            <button id="btnMergeSelectedPlaylists" class="btn-primary full" style="display:none; margin-bottom:12px;">
+              🌟 Aktif Listeleri Birleştir & Yükle
+            </button>
+            <div id="savedPlaylistsContainer" class="saved-playlists-list"></div>
+          </div>
+
+          <!-- Xtream Ekle -->
+          <div id="ptabXtream" class="p-tab-pane">
+            <div class="form-group">
+              <label>Liste Adı</label>
+              <input type="text" id="inXtreamName" placeholder="Örn: Nexa 4K VIP">
+            </div>
+            <div class="form-group">
+              <label>Sunucu Adresi (URL:Port)</label>
+              <input type="text" id="inXtreamHost" placeholder="http://sunucu.com:2086">
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Kullanıcı Adı</label>
+                <input type="text" id="inXtreamUser" placeholder="Kullanıcı">
+              </div>
+              <div class="form-group">
+                <label>Şifre</label>
+                <input type="text" id="inXtreamPass" placeholder="Şifre">
+              </div>
+            </div>
+            <div class="form-actions">
+              <button id="btnPasteXtream" class="btn-ghost">📋 Panodan Doldur</button>
+              <button id="btnSaveXtream" class="btn-primary">Bağlan & Kaydet</button>
+            </div>
+          </div>
+
+          <!-- M3U URL Ekle -->
+          <div id="ptabM3u" class="p-tab-pane">
+            <div class="form-group">
+              <label>Liste Adı</label>
+              <input type="text" id="inM3uName" placeholder="Örn: Spor & Sinema M3U">
+            </div>
+            <div class="form-group">
+              <label>M3U / M3U8 Bağlantısı</label>
+              <input type="text" id="inM3uUrl" placeholder="http://.../get.php?...">
+            </div>
+            <div class="form-actions">
+              <button id="btnPasteM3u" class="btn-ghost">📋 Panodan Yapıştır</button>
+              <button id="btnSaveM3u" class="btn-primary">Yükle & Kaydet</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Sıralama & Filtreleme Modalı -->
+    <div id="modalSortFilter" class="sheet-overlay" style="display:none;">
+      <div class="sheet-card">
+        <div class="sheet-header">
+          <h3>Sırala ve Filtrele</h3>
+          <button class="sheet-close" data-close="modalSortFilter">&times;</button>
+        </div>
+        <div class="sheet-body">
+          <div class="sf-section">
+            <label class="sf-label">Kanal / Medya Sıralaması</label>
+            <div class="sf-chips" id="sortOptions">
+              <button class="sf-chip active" data-sort="default">Varsayılan</button>
+              <button class="sf-chip" data-sort="az">A → Z</button>
+              <button class="sf-chip" data-sort="za">Z → A</button>
+              <button class="sf-chip" data-sort="quality">En Yüksek Kalite</button>
+              <button class="sf-chip" data-sort="healthy">Sağlam Linkler Önce</button>
+            </div>
+          </div>
+
+          <div class="sf-section">
+            <label class="sf-label">Kalite Filtresi</label>
+            <div class="sf-chips" id="qualityFilterOptions">
+              <button class="sf-chip active" data-qf="all">Tümü</button>
+              <button class="sf-chip" data-qf="4k">4K / UHD</button>
+              <button class="sf-chip" data-qf="raw">RAW / 50FPS</button>
+              <button class="sf-chip" data-qf="hd">FHD / HD</button>
+            </div>
+          </div>
+
+          <div class="sf-section">
+            <label class="sf-label">Akıllı Koruma & Görünüm</label>
+            <div class="toggle-row">
+              <span>Bozuk / Çevrimdışı Kanalları Gizle</span>
+              <input type="checkbox" id="chkHideDead" class="switch">
+            </div>
+            <div class="toggle-row">
+              <span>Aynı Kanalları Kaliteye Göre Grupla</span>
+              <input type="checkbox" id="chkGrouping" class="switch" checked>
+            </div>
+            <button id="btnClearDeadCache" class="btn-ghost full" style="margin-top:8px;">
+              ↺ İşaretlenmiş Bozuk Linkleri Sıfırla (<span id="deadCountLabel">0</span>)
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Kanal Gruplarını Sıralama, Sabitleme ve Filtreleme Modalı -->
+    <div id="modalGroupManager" class="sheet-overlay" style="display:none;">
+      <div class="sheet-card tall">
+        <div class="sheet-header">
+          <h3>Kanal Grupları Sıralama & Filtre</h3>
+          <button class="sheet-close" data-close="modalGroupManager">&times;</button>
+        </div>
+        <div class="sheet-body">
+          <input type="text" id="grpSearchInput" class="grp-search" placeholder="Grup / Kategori ara...">
+
+          <div class="sf-section" style="margin-top:10px;">
+            <label class="sf-label">Grup Sıralaması</label>
+            <div class="sf-chips" id="groupSortOptions">
+              <button class="sf-chip active" data-gsort="custom">Özel / Sabitlenenler</button>
+              <button class="sf-chip" data-gsort="az">A → Z</button>
+              <button class="sf-chip" data-gsort="za">Z → A</button>
+              <button class="sf-chip" data-gsort="count">Kanal Sayısı (Çok→Az)</button>
+            </div>
+          </div>
+
+          <div class="bulk-grp-actions">
+            <button id="btnGrpShowAll" class="btn-mini">Tümünü Aç</button>
+            <button id="btnGrpOnlyTR" class="btn-mini">Sadece TR:</button>
+            <button id="btnGrpHideAdult" class="btn-mini">+18 Gizle</button>
+            <button id="btnGrpResetOrder" class="btn-mini">Sırayı Sıfırla</button>
+          </div>
+
+          <div id="groupManagerList" class="grp-manager-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. Dizi Detay & Bölüm Seçici Modalı -->
+    <div id="modalSeries" class="sheet-overlay" style="display:none;">
+      <div class="sheet-card tall">
+        <div class="sheet-header">
+          <h3 id="seriesTitle">Dizi</h3>
+          <button class="sheet-close" data-close="modalSeries">&times;</button>
+        </div>
+        <div class="sheet-body">
+          <div class="series-top">
+            <img id="seriesPoster" src="" alt="" class="series-poster">
+            <div class="series-meta">
+              <div id="seriesRating" class="series-badge">★ 8.5</div>
+              <p id="seriesPlot" class="series-plot"></p>
+            </div>
+          </div>
+          <div id="seriesSeasons" class="series-seasons"></div>
+          <div id="seriesEpisodes" class="series-episodes"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. Kayıtlarım Modalı -->
+    <div id="modalRecordings" class="sheet-overlay" style="display:none;">
+      <div class="sheet-card">
+        <div class="sheet-header">
+          <h3>🔴 Canlı Yayın Kayıtlarım</h3>
+          <button class="sheet-close" data-close="modalRecordings">&times;</button>
+        </div>
+        <div class="sheet-body">
+          <p class="sheet-hint">Kayıt konumu: /sdcard/Download/IPTV_Recordings/</p>
+          <div id="recordingsList" class="recordings-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. Ayarlar Modalı -->
+    <div id="modalSettings" class="sheet-overlay" style="display:none;">
+      <div class="sheet-card">
+        <div class="sheet-header">
+          <h3>Oynatıcı Ayarları</h3>
+          <button class="sheet-close" data-close="modalSettings">&times;</button>
+        </div>
+        <div class="sheet-body">
+          <div class="toggle-row">
+            <span>Otomatik Bozuk Yayın Atlatma (Failover)</span>
+            <input type="checkbox" id="setAutoFailover" class="switch" checked>
+          </div>
+          <div class="toggle-row">
+            <span>Ana Ekrana Dönünce Otomatik PiP</span>
+            <input type="checkbox" id="setAutoPip" class="switch" checked>
+          </div>
+          <div class="toggle-row">
+            <span>Panodan IPTV Linkini Otomatik Algıla</span>
+            <input type="checkbox" id="setClipboardDetect" class="switch" checked>
+          </div>
+          <div class="form-group" style="margin-top:12px;">
+            <label>Canlı Yayın Tampon (Buffer) Süresi</label>
+            <select id="setBufferSec">
+              <option value="2">Hızlı (2 saniye)</option>
+              <option value="5" selected>Dengeli (5 saniye)</option>
+              <option value="10">Yüksek Dayanıklılık (10 saniye)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bildirim Toastları -->
+    <div id="toastWrap" class="toast-wrap"></div>
+
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
